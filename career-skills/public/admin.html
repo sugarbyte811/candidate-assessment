@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Submissions, Future Human Index</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main id="admin" class="screen-content">
+    <div class="sticky-header">
+      <div class="sticky-header-inner">
+        <div class="sticky-header-row">
+          <div class="brand-tag">Mabonx</div>
+          <div class="header-meta">Submissions</div>
+        </div>
+      </div>
+    </div>
+    <div class="content-wrap">
+      <div class="card" id="admin-card">
+        <h1 class="form-title">Submissions</h1>
+        <p class="form-subtitle">Enter the admin token to view records. Resume files are never stored.</p>
+        <form id="admin-form" class="stack">
+          <label class="form-label" for="admin-token">Admin token</label>
+          <input class="form-input" id="admin-token" type="password" autocomplete="current-password">
+          <p class="form-error" id="admin-error" role="alert"></p>
+          <button class="btn-navy" type="submit">View submissions</button>
+        </form>
+        <div id="admin-list" hidden></div>
+      </div>
+    </div>
+  </main>
+  <script src="/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "name": "mabonx-future-human-index",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Mabonx Future Human Index, a career reinvention assessment.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/flow.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "busboy": "^1.6.0",
+    "mammoth": "^1.9.0",
+    "pdf-parse": "^1.1.1",
+    "pg": "^8.13.1"
+  },
+  "license": "UNLICENSED"
+}
