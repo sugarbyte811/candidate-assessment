@@ -8,6 +8,7 @@ when the server clock says December.
 from __future__ import annotations
 
 import json
+import logging
 import threading
 import time
 import urllib.parse
@@ -17,6 +18,7 @@ from datetime import datetime
 from timezonefinder import TimezoneFinder
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+log = logging.getLogger("mabonx")
 USER_AGENT = "MabonxCosmicArchitecture/1.0 (https://mabonx.com; self-discovery report)"
 _cache: dict[str, tuple[float, dict | None]] = {}
 _lock = threading.Lock()
@@ -67,6 +69,55 @@ def _cache_put(key: str, value, ttl: float):
     _cache[key] = (time.time() + ttl, value)
 
 
+def _get_json(url: str):
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
+    with urllib.request.urlopen(request, timeout=12) as response:
+        return json.loads(response.read().decode())
+
+
+def _nominatim(query: str):
+    params = urllib.parse.urlencode({"q": query, "format": "jsonv2", "addressdetails": 1, "limit": 5})
+    _pace()
+    return _get_json("https://nominatim.openstreetmap.org/search?" + params)
+
+
+def _open_meteo(city: str, state: str, country: str, query: str, key: str) -> dict:
+    """Backup lookup when Nominatim refuses the server. It also returns the IANA time zone."""
+    params = urllib.parse.urlencode({"name": (city or "").strip(), "count": 10, "language": "en", "format": "json"})
+    try:
+        payload = _get_json("https://geocoding-api.open-meteo.com/v1/search?" + params)
+    except Exception as exc:
+        log.error("open-meteo failed: %s: %s", type(exc).__name__, " ".join(str(exc).split())[:120])
+        raise PlaceLookupError("place lookup failed") from exc
+    results = payload.get("results") or []
+    if not results:
+        _cache_put(key, None, 120)
+        raise PlaceNotFound(query)
+    want_state = (state or "").strip().casefold()
+    want_country = (country or "").strip().casefold()
+
+    def score(item):
+        points = 0
+        if want_country and want_country in (str(item.get("country") or "").casefold(), str(item.get("country_code") or "").casefold()):
+            points += 2
+        if want_state and want_state == str(item.get("admin1") or "").casefold():
+            points += 1
+        return points
+
+    chosen = max(results, key=score)
+    try:
+        lat = float(chosen["latitude"])
+        lon = float(chosen["longitude"])
+        tz_name = chosen.get("timezone") or _finder().timezone_at(lat=lat, lng=lon)
+        ZoneInfo(tz_name)
+    except Exception as exc:
+        raise PlaceLookupError("time zone lookup failed") from exc
+    label = ", ".join(str(chosen[k]) for k in ("name", "admin1", "country") if chosen.get(k)) or query
+    result = {"lat": lat, "lon": lon, "label": label, "tz": tz_name, "query": query}
+    _cache_put(key, result, 60 * 60 * 24)
+    return dict(result)
+
+
 def lookup(city: str, state: str, country: str) -> dict:
     parts = [p.strip() for p in (city, state, country) if p and p.strip()]
     query = ", ".join(parts)
@@ -83,14 +134,11 @@ def lookup(city: str, state: str, country: str) -> dict:
         "addressdetails": 1,
         "limit": 5,
     })
-    url = "https://nominatim.openstreetmap.org/search?" + params
-    _pace()
-    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
     try:
-        with urllib.request.urlopen(request, timeout=12) as response:
-            payload = json.loads(response.read().decode())
+        payload = _nominatim(query)
     except Exception as exc:
-        raise PlaceLookupError("place lookup failed") from exc
+        log.error("nominatim failed: %s: %s", type(exc).__name__, " ".join(str(exc).split())[:120])
+        return _open_meteo(city, state, country, query, key)
     if not payload:
         _cache_put(key, None, 120)
         raise PlaceNotFound(query)

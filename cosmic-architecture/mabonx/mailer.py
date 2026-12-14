@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 import os
 import smtplib
+import ssl
 from email.message import EmailMessage
 
 log = logging.getLogger("mabonx")
@@ -21,6 +22,14 @@ def bcc_addresses() -> list[str]:
     return [part.strip() for part in raw.split(",") if part.strip()]
 
 
+def _safe_detail(exc: Exception, secret: str) -> str:
+    """Short error text for the log, with the password removed and the length capped."""
+    text = " ".join(str(exc).split())
+    if secret:
+        text = text.replace(secret, "***")
+    return text[:200]
+
+
 def send_report(to_addr: str, preferred: str, pdf: bytes) -> str:
     """Return sent, skipped, or failed. Never raises."""
     if not smtp_configured():
@@ -32,7 +41,8 @@ def send_report(to_addr: str, preferred: str, pdf: bytes) -> str:
         log.error("email skipped: SMTP_PORT is not a number")
         return "failed"
     user = os.environ["SMTP_USER"]
-    password = os.environ["SMTP_PASS"]
+    # Google shows app passwords in groups separated by spaces. Gmail wants them without.
+    password = "".join(os.environ["SMTP_PASS"].split())
     sender = os.environ["MAIL_FROM"]
     message = EmailMessage()
     message["Subject"] = "Your Mabonx Cosmic Architecture report"
@@ -59,16 +69,26 @@ def send_report(to_addr: str, preferred: str, pdf: bytes) -> str:
         subtype="pdf",
         filename=f"Mabonx-Cosmic-Architecture-{safe}.pdf",
     )
+    stage = "connect"
     try:
+        context = ssl.create_default_context()
         if port == 465:
-            smtp = smtplib.SMTP_SSL(host, port, timeout=20)
+            smtp = smtplib.SMTP_SSL(host, port, timeout=20, context=context)
         else:
             smtp = smtplib.SMTP(host, port, timeout=20)
-            smtp.starttls()
         with smtp:
+            stage = "ehlo"
+            smtp.ehlo()
+            if port != 465:
+                stage = "starttls"
+                smtp.starttls(context=context)
+                stage = "ehlo after starttls"
+                smtp.ehlo()
+            stage = "login"
             smtp.login(user, password)
+            stage = "send"
             smtp.send_message(message)
     except Exception as exc:
-        log.error("email failed: %s", type(exc).__name__)
+        log.error("email failed at %s: %s: %s", stage, type(exc).__name__, _safe_detail(exc, password))
         return "failed"
     return "sent"

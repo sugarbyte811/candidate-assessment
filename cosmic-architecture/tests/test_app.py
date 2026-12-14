@@ -139,7 +139,7 @@ class _FakeSMTP:
 
     captured = None
 
-    def __init__(self, host, port, timeout=None):
+    def __init__(self, host, port, timeout=None, context=None):
         self.host = host
         self.port = port
 
@@ -149,7 +149,10 @@ class _FakeSMTP:
     def __exit__(self, *args):
         return False
 
-    def starttls(self):
+    def starttls(self, context=None):
+        return None
+
+    def ehlo(self):
         return None
 
     def login(self, user, password):
