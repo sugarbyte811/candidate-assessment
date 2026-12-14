@@ -47,6 +47,7 @@ Open http://127.0.0.1:8000/
 | `SMTP_USER` | No | SMTP username. |
 | `SMTP_PASS` | No | SMTP password. |
 | `MAIL_FROM` | No | From address on the customer email. |
+| `MAIL_BCC` | No | Optional comma separated addresses. When set, each report email is also sent to them as BCC, so the customer does not see the list. Unset leaves the email unchanged. |
 | `RATE_LIMIT_PER_HOUR` | No | Form submissions per IP. Default 8. |
 
 Do not set `EPHE_BACKEND`. The Human Design package can optionally load Swiss Ephemeris, which is AGPL. This app refuses any backend other than the default MIT `astronomia` path, and `swisseph` is not installed.

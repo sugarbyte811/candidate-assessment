@@ -1,6 +1,7 @@
 """Form, privacy, rate limit, and download behavior."""
 
 import re
+import smtplib
 
 import pytest
 
@@ -113,9 +114,91 @@ def test_rate_limit(client, monkeypatch):
 
 
 def test_mailer_skips_without_smtp(monkeypatch):
-    for key in ("SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASS", "MAIL_FROM"):
+    for key in ("SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASS", "MAIL_FROM", "MAIL_BCC"):
         monkeypatch.delenv(key, raising=False)
     assert send_report("person@example.com", "Mara", b"%PDF-1.7") == "skipped"
+
+
+def _smtp_env(monkeypatch, bcc=None):
+    monkeypatch.setenv("SMTP_HOST", "smtp.example.com")
+    monkeypatch.setenv("SMTP_PORT", "587")
+    monkeypatch.setenv("SMTP_USER", "user")
+    monkeypatch.setenv("SMTP_PASS", "secret")
+    monkeypatch.setenv("MAIL_FROM", "reports@mabonx.com")
+    if bcc is None:
+        monkeypatch.delenv("MAIL_BCC", raising=False)
+    else:
+        monkeypatch.setenv("MAIL_BCC", bcc)
+
+
+_REAL_SEND_MESSAGE = smtplib.SMTP.send_message
+
+
+class _FakeSMTP:
+    """Stand in for smtplib.SMTP that still uses the real BCC stripping in send_message."""
+
+    captured = None
+
+    def __init__(self, host, port, timeout=None):
+        self.host = host
+        self.port = port
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        return False
+
+    def starttls(self):
+        return None
+
+    def login(self, user, password):
+        return None
+
+    def ehlo_or_helo_if_needed(self):
+        return None
+
+    def sendmail(self, from_addr, to_addrs, msg, mail_options=(), rcpt_options=()):
+        _FakeSMTP.captured = {"from": from_addr, "to": list(to_addrs), "msg": msg}
+        return {}
+
+    def send_message(self, message, from_addr=None, to_addrs=None, mail_options=(), rcpt_options=()):
+        return _REAL_SEND_MESSAGE(self, message, from_addr, to_addrs, mail_options, rcpt_options)
+
+
+def test_mail_bcc_is_delivered_but_hidden_from_the_customer(monkeypatch):
+    _smtp_env(monkeypatch, "madi@mabonx.com, archive@mabonx.com")
+    _FakeSMTP.captured = None
+    monkeypatch.setattr("mabonx.mailer.smtplib.SMTP", _FakeSMTP)
+    assert send_report("person@example.com", "Mara", b"%PDF-1.7") == "sent"
+    sent = _FakeSMTP.captured
+    assert sent["from"] == "reports@mabonx.com"
+    assert sent["to"] == ["person@example.com", "madi@mabonx.com", "archive@mabonx.com"]
+    payload = sent["msg"].decode()
+    assert "To: person@example.com" in payload
+    assert "madi@mabonx.com" not in payload
+    assert "archive@mabonx.com" not in payload
+    assert "Bcc:" not in payload
+
+
+def test_mail_without_bcc_goes_only_to_the_customer(monkeypatch):
+    _smtp_env(monkeypatch, None)
+    _FakeSMTP.captured = None
+    monkeypatch.setattr("mabonx.mailer.smtplib.SMTP", _FakeSMTP)
+    assert send_report("person@example.com", "Mara", b"%PDF-1.7") == "sent"
+    sent = _FakeSMTP.captured
+    assert sent["to"] == ["person@example.com"]
+    assert "Bcc:" not in sent["msg"].decode()
+
+
+def test_consent_says_a_copy_goes_to_mabonx(client):
+    page = client.get("/").get_data(as_text=True)
+    start = page.index("I understand this reading")
+    sentence = page[start:page.index("</span>", start)]
+    assert "a copy is sent to Mabonx" in sentence
+    assert "-" not in sentence
+    assert "—" not in sentence
+    assert "–" not in sentence
 
 
 def test_engine_does_not_use_swisseph():

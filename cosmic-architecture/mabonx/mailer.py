@@ -15,6 +15,12 @@ def smtp_configured() -> bool:
     return all(os.environ.get(key) for key in keys)
 
 
+def bcc_addresses() -> list[str]:
+    """MAIL_BCC is optional and comma separated. Blank entries are ignored."""
+    raw = os.environ.get("MAIL_BCC") or ""
+    return [part.strip() for part in raw.split(",") if part.strip()]
+
+
 def send_report(to_addr: str, preferred: str, pdf: bytes) -> str:
     """Return sent, skipped, or failed. Never raises."""
     if not smtp_configured():
@@ -32,6 +38,10 @@ def send_report(to_addr: str, preferred: str, pdf: bytes) -> str:
     message["Subject"] = "Your Mabonx Cosmic Architecture report"
     message["From"] = sender
     message["To"] = to_addr
+    hidden = bcc_addresses()
+    if hidden:
+        # SMTP.send_message delivers these and strips the header from the copy the customer receives.
+        message["Bcc"] = ", ".join(hidden)
     message.set_content(
         f"Hi {preferred},\n\n"
         "Your Cosmic Architecture report is attached. It is a first look at your Human Design, "

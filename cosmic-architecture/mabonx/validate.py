@@ -72,7 +72,7 @@ def parse_form(data: dict, *, today: date | None = None) -> dict:
     if not _EMAIL.match(email):
         raise FormError("That email doesn’t look quite right.")
     if str(data.get("consent", "")).lower() not in {"1", "on", "true", "yes"}:
-        raise FormError("Please confirm this reading is for entertainment and self-reflection.")
+        raise FormError("Please confirm this reading is for entertainment and self reflection, and that a copy is sent to Mabonx.")
     return {
         "full_name": full_name,
         "preferred": preferred,
