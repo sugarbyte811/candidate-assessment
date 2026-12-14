@@ -1,0 +1,135 @@
+"""Birth-place lookup with OpenStreetMap Nominatim and the IANA time zone database.
+
+Results are cached in memory only. The historical UTC offset comes from the
+system time zone data via zoneinfo, so a June birth in New York is EDT even
+when the server clock says December.
+"""
+
+from __future__ import annotations
+
+import json
+import threading
+import time
+import urllib.parse
+import urllib.request
+from datetime import datetime
+
+from timezonefinder import TimezoneFinder
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+USER_AGENT = "MabonxCosmicArchitecture/1.0 (https://mabonx.com; self-discovery report)"
+_cache: dict[str, tuple[float, dict | None]] = {}
+_lock = threading.Lock()
+_last_request = 0.0
+_tf = None
+_tf_lock = threading.Lock()
+
+
+class PlaceNotFound(Exception):
+    pass
+
+
+class PlaceLookupError(Exception):
+    pass
+
+
+def _finder() -> TimezoneFinder:
+    global _tf
+    with _tf_lock:
+        if _tf is None:
+            _tf = TimezoneFinder()
+        return _tf
+
+
+def _pace():
+    global _last_request
+    with _lock:
+        wait = 1.05 - (time.time() - _last_request)
+        if wait > 0:
+            time.sleep(wait)
+        _last_request = time.time()
+
+
+def _cache_get(key: str):
+    hit = _cache.get(key)
+    if not hit:
+        return None, False
+    expires, value = hit
+    if expires < time.time():
+        _cache.pop(key, None)
+        return None, False
+    return value, True
+
+
+def _cache_put(key: str, value, ttl: float):
+    if len(_cache) > 300:
+        _cache.clear()
+    _cache[key] = (time.time() + ttl, value)
+
+
+def lookup(city: str, state: str, country: str) -> dict:
+    parts = [p.strip() for p in (city, state, country) if p and p.strip()]
+    query = ", ".join(parts)
+    key = query.casefold()
+    cached, ok = _cache_get(key)
+    if ok:
+        if cached is None:
+            raise PlaceNotFound(query)
+        return dict(cached)
+
+    params = urllib.parse.urlencode({
+        "q": query,
+        "format": "jsonv2",
+        "addressdetails": 1,
+        "limit": 5,
+    })
+    url = "https://nominatim.openstreetmap.org/search?" + params
+    _pace()
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
+    try:
+        with urllib.request.urlopen(request, timeout=12) as response:
+            payload = json.loads(response.read().decode())
+    except Exception as exc:
+        raise PlaceLookupError("place lookup failed") from exc
+    if not payload:
+        _cache_put(key, None, 120)
+        raise PlaceNotFound(query)
+
+    chosen = payload[0]
+    for item in payload:
+        addr = item.get("address") or {}
+        if country and country.casefold() in json.dumps(addr).casefold():
+            chosen = item
+            break
+    try:
+        lat = float(chosen["lat"])
+        lon = float(chosen["lon"])
+    except (KeyError, TypeError, ValueError) as exc:
+        raise PlaceLookupError("place lookup failed") from exc
+    tz_name = _finder().timezone_at(lat=lat, lng=lon)
+    if not tz_name:
+        raise PlaceLookupError("time zone lookup failed")
+    try:
+        ZoneInfo(tz_name)
+    except ZoneInfoNotFoundError as exc:
+        raise PlaceLookupError("time zone lookup failed") from exc
+    label = chosen.get("display_name") or query
+    result = {"lat": lat, "lon": lon, "label": label, "tz": tz_name, "query": query}
+    _cache_put(key, result, 60 * 60 * 24)
+    return dict(result)
+
+
+def offset_label(tz_name: str, moment: datetime) -> str:
+    tz = ZoneInfo(tz_name)
+    aware = moment.replace(tzinfo=tz) if moment.tzinfo is None else moment.astimezone(tz)
+    offset = aware.utcoffset()
+    if offset is None:
+        return tz_name
+    total = int(offset.total_seconds())
+    sign = "+" if total >= 0 else "-"
+    total = abs(total)
+    hours, minutes = divmod(total // 60, 60)
+    abbr = aware.tzname() or ""
+    minute = f":{minutes:02d}" if minutes else ""
+    extra = f" ({abbr}, UTC{sign}{hours}{minute})" if abbr else f" (UTC{sign}{hours}{minute})"
+    return tz_name + extra

@@ -1,0 +1,128 @@
+@font-face { font-family: "Playfair Display"; src: url("/fonts/PlayfairDisplay-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "Playfair Display"; src: url("/fonts/PlayfairDisplay-SemiBold.ttf") format("truetype"); font-weight: 600; font-style: normal; }
+@font-face { font-family: "Playfair Display"; src: url("/fonts/PlayfairDisplay-Italic.ttf") format("truetype"); font-weight: 400; font-style: italic; }
+@font-face { font-family: "Jost"; src: url("/fonts/Jost-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "Jost"; src: url("/fonts/Jost-Medium.ttf") format("truetype"); font-weight: 500; font-style: normal; }
+@font-face { font-family: "Jost"; src: url("/fonts/Jost-SemiBold.ttf") format("truetype"); font-weight: 600; font-style: normal; }
+
+:root {
+  --cream: #FBF4EC;
+  --blush: #F3DCC8;
+  --gold: #B8894A;
+  --gold-deep: #8E6430;
+  --ink: #1F140F;
+  --muted: #6B5546;
+  --line: #E2C3A2;
+  --card: #fffdf9;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(1200px 500px at 50% -10%, rgba(184, 137, 74, 0.16), transparent 55%),
+    var(--cream);
+  color: var(--ink);
+  font-family: Jost, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
+a { color: var(--gold-deep); }
+.wrap { max-width: 440px; margin: 0 auto; padding: 28px 20px 48px; }
+.brand {
+  letter-spacing: 0.48em;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--gold);
+  margin: 0 0 8px;
+}
+h1 {
+  font-family: "Playfair Display", serif;
+  font-weight: 600;
+  font-size: 40px;
+  line-height: 1.05;
+  margin: 0 0 10px;
+}
+.lede {
+  font-family: "Playfair Display", serif;
+  font-style: italic;
+  font-size: 18px;
+  color: var(--muted);
+  margin: 0 0 22px;
+}
+.rule { height: 1px; background: var(--line); border: 0; margin: 0 0 22px; }
+form { display: flex; flex-direction: column; gap: 14px; }
+label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold-deep); font-weight: 500; }
+input[type="text"], input[type="email"], input[type="date"], input[type="time"] {
+  font-family: Jost, sans-serif;
+  font-size: 16px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+  width: 100%;
+}
+input:focus { outline: 2px solid rgba(184, 137, 74, 0.45); border-color: var(--gold); }
+.check {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 10px;
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 15px;
+  color: var(--ink);
+  font-weight: 400;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+.check input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--gold-deep); flex: none; }
+button {
+  font-family: "Playfair Display", serif;
+  font-size: 18px;
+  background: var(--ink);
+  color: var(--cream);
+  border: 0;
+  border-radius: 999px;
+  padding: 14px 18px;
+  cursor: pointer;
+  margin-top: 4px;
+}
+button:hover { background: #3a261c; }
+.note { font-size: 13px; color: var(--muted); margin: 18px 0 0; }
+.error {
+  background: var(--blush);
+  border-radius: 12px;
+  padding: 12px 14px;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+.hp { position: absolute; left: -9999px; height: 0; overflow: hidden; }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0 18px; }
+.stat { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+.stat span { display: block; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-deep); }
+.stat strong { font-family: "Playfair Display", serif; font-size: 22px; font-weight: 600; }
+.download {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+  background: var(--ink);
+  color: var(--cream);
+  border-radius: 999px;
+  padding: 14px 18px;
+  font-family: "Playfair Display", serif;
+  font-size: 18px;
+}
+.download:hover { background: #3a261c; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-top: 14px; }
+.card h2 { font-family: "Playfair Display", serif; font-size: 20px; margin: 0 0 6px; }
+.card p { margin: 0; }
+footer.site { margin-top: 28px; font-size: 13px; color: var(--muted); }
+@media (max-width: 380px) {
+  h1 { font-size: 34px; }
+  .wrap { padding: 22px 16px 40px; }
+}

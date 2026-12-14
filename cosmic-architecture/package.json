@@ -1,0 +1,13 @@
+{
+  "name": "mabonx-cosmic-architecture",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Mabonx Cosmic Architecture. Human Design uses free-human-design (MIT) on its default astronomia backend.",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "free-human-design": "2.0.0"
+  }
+}

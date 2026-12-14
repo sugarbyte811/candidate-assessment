@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Mabonx Cosmic Architecture{% endblock %}
+{% block body %}
+  <h1>Cosmic Architecture</h1>
+  <p class="lede">A free self-discovery reading from your birth name, your birthday, and, if you know it, your birth time.</p>
+  <hr class="rule">
+  {% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
+  <form method="post" action="{{ url_for('create_reading') }}" novalidate>
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <div class="hp" aria-hidden="true">
+      <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+    </div>
+    <label>Full name at birth
+      <input type="text" name="full_name" required maxlength="80" autocomplete="name" placeholder="Including a middle name" value="{{ values.get('full_name', '') }}">
+    </label>
+    <label>Preferred first name
+      <input type="text" name="preferred" required maxlength="80" autocomplete="given-name" placeholder="What should we call you?" value="{{ values.get('preferred', '') }}">
+    </label>
+    <label>Date of birth
+      <input type="date" name="birth_date" required min="1900-01-01" value="{{ values.get('birth_date', '') }}">
+    </label>
+    <label>Exact birth time
+      <input type="time" id="birth_time" name="birth_time" {% if not unknown %}required{% endif %} value="{{ values.get('birth_time', '') }}">
+    </label>
+    <label class="check">
+      <input type="checkbox" id="unknown_time" name="unknown_time" {% if unknown %}checked{% endif %}>
+      <span>I don’t know my birth time. Leave rising and houses out rather than guessing.</span>
+    </label>
+    <label>Birth city
+      <input type="text" name="city" required maxlength="60" autocomplete="address-level2" placeholder="City" value="{{ values.get('city', '') }}">
+    </label>
+    <label>State or region
+      <input type="text" name="state" maxlength="60" autocomplete="address-level1" placeholder="State, province, or region" value="{{ values.get('state', '') }}">
+    </label>
+    <label>Country
+      <input type="text" name="country" required maxlength="60" autocomplete="country-name" placeholder="Country" value="{{ values.get('country', '') }}">
+    </label>
+    <label>Email
+      <input type="email" name="email" required maxlength="120" autocomplete="email" placeholder="Where to send the PDF" value="{{ values.get('email', '') }}">
+    </label>
+    <label class="check">
+      <input type="checkbox" name="consent" {% if consent %}checked{% endif %} required>
+      <span>I understand this reading is for entertainment and self-reflection, not a prediction or professional advice.</span>
+    </label>
+    <button type="submit">Create my free report</button>
+  </form>
+  <p class="note">Your birth details are used to make the PDF and then forgotten. We don’t keep a database of birth data, and we never share it with employers.</p>
+  <script>
+    const box = document.querySelector("#unknown_time");
+    const time = document.querySelector("#birth_time");
+    function sync() {
+      time.disabled = box.checked;
+      time.required = !box.checked;
+      if (box.checked) time.value = "";
+    }
+    box.addEventListener("change", sync);
+    sync();
+  </script>
+{% endblock %}
