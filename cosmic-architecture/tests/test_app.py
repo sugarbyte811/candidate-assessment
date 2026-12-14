@@ -10,7 +10,9 @@ from mabonx.mailer import send_report
 
 
 @pytest.fixture
-def client(monkeypatch):
+def client(monkeypatch, tmp_path):
+    monkeypatch.setenv("DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.delenv("ADMIN_PASSWORD", raising=False)
     monkeypatch.setenv("RATE_LIMIT_PER_HOUR", "8")
     for key in ("SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASS", "MAIL_FROM"):
         monkeypatch.delenv(key, raising=False)

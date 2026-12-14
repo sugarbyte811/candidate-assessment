@@ -75,15 +75,15 @@ If you instead use Render’s native Python runtime on an image that already has
 - Build command: `npm ci --omit=dev && pip install -r requirements.txt`
 - Start command: `gunicorn --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 120 app:app`
 
-## Privacy
+## Saved submissions and admin
 
-Birth name, date, time, place, and email are used to build the PDF and, when SMTP is configured, to send it. They are not written to a database or to disk.
+Every finished report is saved: name, preferred name, email, birth date and time, place, consent, email status, and the PDF. Details go in SQLite at `DATA_DIR/mabonx.db` and PDFs in `DATA_DIR/pdfs/`. `DATA_DIR` defaults to `./data`. On Render, attach a persistent disk (mount `/data`) and set `DATA_DIR=/data`, otherwise saved data is lost on every deploy. A save failure is logged by exception type only and never stops the taker's report.
 
-The finished PDF is held in process memory for 30 minutes so the download button works. The key is an unguessable token. The memory entry stores the PDF bytes, the preferred name, Sun sign, Life Path, Human Design type, whether a birth time was known, and whether email was sent. It does not store the birth date, clock time, or coordinates separately. Restarting the service drops every link. At most 30 reports are kept.
+The form's download link still lives in memory for 30 minutes. The saved copy is only reachable through the admin.
 
-Logs record that a report was made, or the exception type if it failed. They do not include the full birth details.
+Admin lives at `/admin`. It is off (404) until `ADMIN_PASSWORD` is set. It has a password login (constant time compare, CSRF, a delay and a lockout after repeated wrong passwords, 8 hour session), a searchable list, a detail view, PDF re-download, and CSV export. Pages send noindex headers.
 
-The form is rate limited, inputs are checked, and errors are short and friendly.
+Logs record that a report was made, or the exception type if it failed. They do not include birth details.
 
 If the birth time is unknown, the report does not invent a rising sign or houses. Both say “needs birth time.” Planet signs are shown for local noon only as a sketch. A sign that changes during that civil day is shown as both signs. Human Design fields that change during the day say “needs birth time” instead of a single answer. The Moon is always described as uncertain without a clock time.
 

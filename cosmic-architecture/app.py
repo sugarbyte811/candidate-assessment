@@ -1,4 +1,4 @@
-"""Mabonx Cosmic Architecture web app. Birth details are not written to disk."""
+"""Mabonx Cosmic Architecture web app. Submissions are saved under DATA_DIR for the private admin pages."""
 
 from __future__ import annotations
 
@@ -13,6 +13,8 @@ from pathlib import Path
 from flask import Flask, redirect, render_template, request, send_file, session, url_for
 from io import BytesIO
 
+from mabonx import store
+from mabonx.admin import bp as admin_bp
 from mabonx.geocode import PlaceLookupError, PlaceNotFound, lookup
 from mabonx.hd import EngineError
 from mabonx.mailer import send_report
@@ -28,6 +30,8 @@ app.config["MAX_CONTENT_LENGTH"] = 32 * 1024
 app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+
+app.register_blueprint(admin_bp)
 
 _reports: dict[str, dict] = {}
 _hits: dict[str, list[float]] = {}
@@ -170,6 +174,21 @@ def create_reading():
         ), 500
 
     token = secrets.token_urlsafe(32)
+    # Saving is best effort: store.save_submission never raises, so the taker always gets the report.
+    store.save_submission(
+        token=token,
+        full_name=fields["full_name"],
+        preferred=fields["preferred"],
+        email=fields["email"],
+        birth_date=f"{fields['year']:04d}-{fields['month']:02d}-{fields['day']:02d}",
+        birth_time=f"{fields['hour']:02d}:{fields['minute']:02d}" if fields["time_known"] else "unknown",
+        city=fields["city"],
+        state=fields["state"],
+        country=fields["country"],
+        consent=consent,
+        email_status=status,
+        pdf=pdf,
+    )
     with _lock:
         _prune()
         _reports[token] = {
