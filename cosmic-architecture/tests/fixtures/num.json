@@ -1,0 +1,137 @@
+{
+ "expression": 8,
+ "soul": 5,
+ "personality": 3,
+ "exp_parts": [
+  3,
+  1,
+  4
+ ],
+ "su_parts": [
+  6,
+  6,
+  11
+ ],
+ "pe_parts": [
+  6,
+  4,
+  2
+ ],
+ "exp_unred": 71,
+ "su_unred": 32,
+ "pe_unred": 39,
+ "lp_parts": [
+  6,
+  6,
+  1,
+  13
+ ],
+ "lifepath": 4,
+ "birthday": 6,
+ "attitude": 3,
+ "maturity": 3,
+ "initials": [
+  "J",
+  "M",
+  "E"
+ ],
+ "balance": 1,
+ "digits": {
+  "1": 4,
+  "2": 0,
+  "3": 1,
+  "4": 2,
+  "5": 5,
+  "6": 1,
+  "7": 1,
+  "8": 0,
+  "9": 2
+ },
+ "hidden": [
+  5
+ ],
+ "lessons": [
+  2,
+  8
+ ],
+ "debts": [
+  [
+   "Life Path",
+   13
+  ]
+ ],
+ "pinnacles": [
+  {
+   "n": 3,
+   "start": 0,
+   "end": 32
+  },
+  {
+   "n": 7,
+   "start": 33,
+   "end": 41
+  },
+  {
+   "n": 1,
+   "start": 42,
+   "end": 50
+  },
+  {
+   "n": 7,
+   "start": 51,
+   "end": null
+  }
+ ],
+ "challenges": [
+  {
+   "n": 0,
+   "start": 0,
+   "end": 32
+  },
+  {
+   "n": 5,
+   "start": 33,
+   "end": 41
+  },
+  {
+   "n": 5,
+   "start": 42,
+   "end": 50
+  },
+  {
+   "n": 5,
+   "start": 51,
+   "end": null
+  }
+ ],
+ "periods": [
+  {
+   "n": 6,
+   "start": 1990,
+   "end": 2022
+  },
+  {
+   "n": 6,
+   "start": 2023,
+   "end": 2049
+  },
+  {
+   "n": 1,
+   "start": 2050,
+   "end": null
+  }
+ ],
+ "py": {
+  "2026": 4,
+  "2027": 5,
+  "2028": 6,
+  "2029": 7,
+  "2030": 8,
+  "2031": 9,
+  "2032": 1,
+  "2033": 2,
+  "2034": 3
+ },
+ "pm": 7,
+ "pd": 2
+}

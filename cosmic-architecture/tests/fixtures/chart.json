@@ -1,0 +1,380 @@
+{
+ "birth": {
+  "name": "Jane Marie Example",
+  "first": "Jane",
+  "y": 1990,
+  "m": 6,
+  "d": 15,
+  "hh": 16,
+  "mm": 30,
+  "tz": "America/New_York (EDT, UTC-4)",
+  "utc_h": 20,
+  "utc_m": 30,
+  "place": "West Palm Beach, Florida, USA",
+  "lat": 26.7153,
+  "lon": -80.0534
+ },
+ "pos": {
+  "Sun": {
+   "lon": 84.46766059664247,
+   "retro": false,
+   "sign": "Gemini",
+   "deg": 24.467660596642475,
+   "house": 8
+  },
+  "Moon": {
+   "lon": 350.11323937159426,
+   "retro": false,
+   "sign": "Pisces",
+   "deg": 20.11323937159426,
+   "house": 5
+  },
+  "Mercury": {
+   "lon": 66.30142980666692,
+   "retro": false,
+   "sign": "Gemini",
+   "deg": 6.301429806666917,
+   "house": 8
+  },
+  "Venus": {
+   "lon": 49.193932284957164,
+   "retro": false,
+   "sign": "Taurus",
+   "deg": 19.193932284957164,
+   "house": 7
+  },
+  "Mars": {
+   "lon": 11.295620481959341,
+   "retro": false,
+   "sign": "Aries",
+   "deg": 11.295620481959341,
+   "house": 6
+  },
+  "Jupiter": {
+   "lon": 105.96625089737267,
+   "retro": false,
+   "sign": "Cancer",
+   "deg": 15.966250897372674,
+   "house": 9
+  },
+  "Saturn": {
+   "lon": 294.0110384063102,
+   "retro": true,
+   "sign": "Capricorn",
+   "deg": 24.011038406310206,
+   "house": 3
+  },
+  "Uranus": {
+   "lon": 278.1501381753606,
+   "retro": true,
+   "sign": "Capricorn",
+   "deg": 8.15013817536061,
+   "house": 3
+  },
+  "Neptune": {
+   "lon": 283.7079758356269,
+   "retro": true,
+   "sign": "Capricorn",
+   "deg": 13.707975835626883,
+   "house": 3
+  },
+  "Pluto": {
+   "lon": 225.39505992349316,
+   "retro": true,
+   "sign": "Scorpio",
+   "deg": 15.395059923493164,
+   "house": 1
+  },
+  "North Node": {
+   "lon": 308.1252502581024,
+   "retro": false,
+   "sign": "Aquarius",
+   "deg": 8.125250258102426,
+   "house": 3
+  },
+  "Mean Node": {
+   "lon": 309.67555801461657,
+   "retro": false,
+   "sign": "Aquarius",
+   "deg": 9.67555801461657,
+   "house": 4
+  },
+  "Lilith": {
+   "lon": 234.92859201495082,
+   "retro": false,
+   "sign": "Scorpio",
+   "deg": 24.928592014950823,
+   "house": 1
+  },
+  "Chiron": {
+   "lon": 106.0942755,
+   "retro": false,
+   "sign": "Cancer",
+   "deg": 16.094275499999995,
+   "house": 9
+  },
+  "Rising": {
+   "lon": 216.5823496403741,
+   "retro": false,
+   "sign": "Scorpio",
+   "deg": 6.582349640374105,
+   "house": 1
+  },
+  "Midheaven": {
+   "lon": 128.87662860322214,
+   "retro": false,
+   "sign": "Leo",
+   "deg": 8.876628603222144,
+   "house": 10
+  },
+  "Vertex": {
+   "lon": 98.71763813021558,
+   "retro": false,
+   "sign": "Cancer",
+   "deg": 8.717638130215576,
+   "house": 9
+  },
+  "Part of Fortune": {
+   "lon": 122.22792841532595,
+   "retro": false,
+   "sign": "Leo",
+   "deg": 2.227928415325948,
+   "house": 9
+  }
+ },
+ "houses": {
+  "cusps": [
+   216.5823496403741,
+   245.68516534271072,
+   276.555165876886,
+   308.8766286032221,
+   341.0956700813414,
+   10.745701137744618,
+   36.582349640374105,
+   65.68516534271072,
+   96.55516587688601,
+   128.87662860322214,
+   161.09567008134135,
+   190.74570113774465
+  ],
+  "asc": 216.5823496403741,
+  "mc": 128.87662860322214,
+  "ramc": 131.30722103777833,
+  "vertex": 98.71763813021558,
+  "obliq": 23.440532468283557
+ },
+ "design_ut": -3577.1641782180714,
+ "hd_p": {
+  "Sun": {
+   "lon": 84.46766059664247,
+   "gate": 12,
+   "line": 2,
+   "color": 6,
+   "tone": 5,
+   "base": 4
+  },
+  "Moon": {
+   "lon": 350.11323937159426,
+   "gate": 22,
+   "line": 4,
+   "color": 2,
+   "tone": 6,
+   "base": 3
+  },
+  "Mercury": {
+   "lon": 66.30142980666692,
+   "gate": 16,
+   "line": 1,
+   "color": 4,
+   "tone": 4,
+   "base": 1
+  },
+  "Venus": {
+   "lon": 49.193932284957164,
+   "gate": 23,
+   "line": 1,
+   "color": 3,
+   "tone": 1,
+   "base": 2
+  },
+  "Mars": {
+   "lon": 11.295620481959341,
+   "gate": 21,
+   "line": 2,
+   "color": 6,
+   "tone": 3,
+   "base": 5
+  },
+  "Jupiter": {
+   "lon": 105.96625089737267,
+   "gate": 53,
+   "line": 1,
+   "color": 6,
+   "tone": 3,
+   "base": 2
+  },
+  "Saturn": {
+   "lon": 294.0110384063102,
+   "gate": 61,
+   "line": 4,
+   "color": 3,
+   "tone": 6,
+   "base": 2
+  },
+  "Uranus": {
+   "lon": 278.1501381753606,
+   "gate": 58,
+   "line": 5,
+   "color": 4,
+   "tone": 3,
+   "base": 1
+  },
+  "Neptune": {
+   "lon": 283.7079758356269,
+   "gate": 38,
+   "line": 5,
+   "color": 3,
+   "tone": 6,
+   "base": 3
+  },
+  "Pluto": {
+   "lon": 225.39505992349316,
+   "gate": 1,
+   "line": 3,
+   "color": 2,
+   "tone": 5,
+   "base": 2
+  },
+  "Earth": {
+   "lon": 264.4676605966425,
+   "gate": 11,
+   "line": 2,
+   "color": 6,
+   "tone": 5,
+   "base": 4
+  },
+  "North Node": {
+   "lon": 308.1252502581024,
+   "gate": 19,
+   "line": 1,
+   "color": 4,
+   "tone": 2,
+   "base": 2
+  },
+  "South Node": {
+   "lon": 128.12525025810243,
+   "gate": 33,
+   "line": 1,
+   "color": 4,
+   "tone": 2,
+   "base": 2
+  }
+ },
+ "hd_d": {
+  "Sun": {
+   "lon": 356.46766059664185,
+   "gate": 36,
+   "line": 5,
+   "color": 1,
+   "tone": 4,
+   "base": 3
+  },
+  "Moon": {
+   "lon": 241.54646067900856,
+   "gate": 34,
+   "line": 2,
+   "color": 4,
+   "tone": 1,
+   "base": 3
+  },
+  "Mercury": {
+   "lon": 354.75801650073953,
+   "gate": 36,
+   "line": 3,
+   "color": 2,
+   "tone": 4,
+   "base": 5
+  },
+  "Venus": {
+   "lon": 310.73080282797423,
+   "gate": 19,
+   "line": 4,
+   "color": 2,
+   "tone": 6,
+   "base": 2
+  },
+  "Mars": {
+   "lon": 304.2032057042238,
+   "gate": 41,
+   "line": 3,
+   "color": 3,
+   "tone": 1,
+   "base": 4
+  },
+  "Jupiter": {
+   "lon": 91.49445049614911,
+   "gate": 15,
+   "line": 4,
+   "color": 3,
+   "tone": 5,
+   "base": 3
+  },
+  "Saturn": {
+   "lon": 293.4727031858742,
+   "gate": 61,
+   "line": 3,
+   "color": 6,
+   "tone": 3,
+   "base": 3
+  },
+  "Uranus": {
+   "lon": 279.26277933371904,
+   "gate": 58,
+   "line": 6,
+   "color": 5,
+   "tone": 3,
+   "base": 5
+  },
+  "Neptune": {
+   "lon": 284.3239633965225,
+   "gate": 38,
+   "line": 6,
+   "color": 1,
+   "tone": 6,
+   "base": 2
+  },
+  "Pluto": {
+   "lon": 227.59229023445104,
+   "gate": 1,
+   "line": 5,
+   "color": 4,
+   "tone": 5,
+   "base": 4
+  },
+  "Earth": {
+   "lon": 176.46766059664185,
+   "gate": 6,
+   "line": 5,
+   "color": 1,
+   "tone": 4,
+   "base": 3
+  },
+  "North Node": {
+   "lon": 315.59085732974404,
+   "gate": 13,
+   "line": 3,
+   "color": 3,
+   "tone": 6,
+   "base": 5
+  },
+  "South Node": {
+   "lon": 135.59085732974404,
+   "gate": 7,
+   "line": 3,
+   "color": 3,
+   "tone": 6,
+   "base": 5
+  }
+ },
+ "design_date": "1990-03-17T08:03:35.001Z"
+}

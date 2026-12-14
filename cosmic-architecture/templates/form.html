@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+{% block title %}Mabonx Cosmic Architecture{% endblock %}
+{% block body %}
+  <h1>Cosmic Architecture</h1>
+  <p class="lede">A free self-discovery reading from your birth name, your birthday, and, if you know it, your birth time.</p>
+  <hr class="rule">
+  {% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
+  <form method="post" action="{{ url_for('create_reading') }}" novalidate>
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <div class="hp" aria-hidden="true">
+      <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+    </div>
+    <label>Full name at birth
+      <input type="text" name="full_name" required maxlength="80" autocomplete="name" placeholder="Including a middle name" value="{{ values.get('full_name', '') }}">
+    </label>
+    <label>Preferred first name
+      <input type="text" name="preferred" required maxlength="80" autocomplete="given-name" placeholder="What should we call you?" value="{{ values.get('preferred', '') }}">
+    </label>
+    <label>Date of birth
+      <input type="date" name="birth_date" required min="1900-01-01" value="{{ values.get('birth_date', '') }}">
+    </label>
+    <label>Exact birth time
+      <input type="time" id="birth_time" name="birth_time" {% if not unknown %}required{% endif %} value="{{ values.get('birth_time', '') }}">
+    </label>
+    <label class="check">
+      <input type="checkbox" id="unknown_time" name="unknown_time" {% if unknown %}checked{% endif %}>
+      <span>I don’t know my birth time. Leave rising and houses out rather than guessing.</span>
+    </label>
+    <div class="place">
+      <label for="birth_city">Birth city
+        <input type="text" id="birth_city" name="city" required maxlength="60" autocomplete="address-level2" placeholder="City" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="place_list" value="{{ values.get('city', '') }}">
+      </label>
+      <ul id="place_list" class="places" role="listbox" hidden></ul>
+    </div>
+    <input type="hidden" id="place_lat" name="latitude" value="{{ values.get('latitude', '') }}">
+    <input type="hidden" id="place_lon" name="longitude" value="{{ values.get('longitude', '') }}">
+    <input type="hidden" id="place_tz" name="timezone" value="{{ values.get('timezone', '') }}">
+    <label>State or region
+      <input type="text" name="state" maxlength="60" autocomplete="address-level1" placeholder="State, province, or region" value="{{ values.get('state', '') }}">
+    </label>
+    <label>Country
+      <input type="text" name="country" required maxlength="60" autocomplete="country-name" placeholder="Country" value="{{ values.get('country', '') }}">
+    </label>
+    <label>Email
+      <input type="email" name="email" required maxlength="120" autocomplete="email" placeholder="Where to send the PDF" value="{{ values.get('email', '') }}">
+    </label>
+    <label class="check">
+      <input type="checkbox" name="consent" {% if consent %}checked{% endif %} required>
+      <span>I understand this reading is for entertainment and self reflection, not a prediction or professional advice, and that a copy is sent to Mabonx and kept there.</span>
+    </label>
+    <button type="submit">Create my free report</button>
+  </form>
+  <p class="note">Your birth details are used to make the PDF and then forgotten. We don’t keep a database of birth data, and we never share it with employers.</p>
+  <script>
+    const box = document.querySelector("#unknown_time");
+    const time = document.querySelector("#birth_time");
+    function sync() {
+      time.disabled = box.checked;
+      time.required = !box.checked;
+      if (box.checked) time.value = "";
+    }
+    box.addEventListener("change", sync);
+    sync();
+
+    const city = document.querySelector("#birth_city");
+    const state = document.querySelector("input[name='state']");
+    const country = document.querySelector("input[name='country']");
+    const lat = document.querySelector("#place_lat");
+    const lon = document.querySelector("#place_lon");
+    const tz = document.querySelector("#place_tz");
+    const list = document.querySelector("#place_list");
+    if (city && list) {
+      let timer = 0;
+      let active = -1;
+      let items = [];
+      let controller = null;
+      let filling = false;
+
+      function closeList() {
+        list.hidden = true;
+        list.innerHTML = "";
+        city.setAttribute("aria-expanded", "false");
+        active = -1;
+        items = [];
+      }
+
+      function clearPick() {
+        if (filling) return;
+        lat.value = "";
+        lon.value = "";
+        tz.value = "";
+      }
+
+      function render() {
+        list.innerHTML = "";
+        items.forEach(function (item, index) {
+          const li = document.createElement("li");
+          li.setAttribute("role", "presentation");
+          const button = document.createElement("button");
+          button.type = "button";
+          button.setAttribute("role", "option");
+          button.id = "place_opt_" + index;
+          button.textContent = [item.name, item.admin1, item.country].filter(Boolean).join(", ");
+          button.setAttribute("aria-selected", index === active ? "true" : "false");
+          button.addEventListener("click", function () { choose(index); });
+          li.appendChild(button);
+          list.appendChild(li);
+        });
+        list.hidden = items.length === 0;
+        city.setAttribute("aria-expanded", items.length ? "true" : "false");
+        if (active >= 0) city.setAttribute("aria-activedescendant", "place_opt_" + active);
+        else city.removeAttribute("aria-activedescendant");
+      }
+
+      function choose(index) {
+        const item = items[index];
+        if (!item) return;
+        filling = true;
+        city.value = item.name || city.value;
+        state.value = item.admin1 || "";
+        country.value = item.country || "";
+        lat.value = item.latitude;
+        lon.value = item.longitude;
+        tz.value = item.timezone || "";
+        filling = false;
+        closeList();
+      }
+
+      function move(step) {
+        if (!items.length) return;
+        active = (active + step + items.length) % items.length;
+        render();
+      }
+
+      city.addEventListener("input", function () {
+        clearPick();
+        window.clearTimeout(timer);
+        const query = city.value.trim();
+        if (query.length < 2) {
+          closeList();
+          return;
+        }
+        timer = window.setTimeout(function () { search(query); }, 300);
+      });
+      state.addEventListener("input", clearPick);
+      country.addEventListener("input", clearPick);
+
+      city.addEventListener("keydown", function (event) {
+        if (list.hidden) return;
+        if (event.key === "ArrowDown") { event.preventDefault(); move(1); }
+        else if (event.key === "ArrowUp") { event.preventDefault(); move(-1); }
+        else if (event.key === "Escape") { closeList(); }
+        else if (event.key === "Enter" && active >= 0) { event.preventDefault(); choose(active); }
+      });
+
+      document.addEventListener("click", function (event) {
+        if (!city.closest(".place").contains(event.target)) closeList();
+      });
+
+      function search(query) {
+        if (controller) controller.abort();
+        controller = new AbortController();
+        const url = "https://geocoding-api.open-meteo.com/v1/search?name="
+          + encodeURIComponent(query) + "&count=8&language=en&format=json";
+        fetch(url, { signal: controller.signal })
+          .then(function (response) { return response.ok ? response.json() : { results: [] }; })
+          .then(function (payload) {
+            items = (payload.results || []).filter(function (item) { return item && item.name; }).slice(0, 8);
+            active = items.length ? 0 : -1;
+            render();
+          })
+          .catch(function (error) {
+            if (error && error.name === "AbortError") return;
+            closeList();
+          });
+      }
+    }
+  </script>
+{% endblock %}

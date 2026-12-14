@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Submission {{ item.id }} · Mabonx{% endblock %}
+{% block head %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block body %}
+  <h1>{{ item.full_name }}</h1>
+  <p class="lede">Submission #{{ item.id }}, {{ item.created_at.replace("T", " ").replace("Z", " UTC") }}</p>
+  <div class="card">
+    <p><strong>Preferred name</strong><br>{{ item.preferred }}</p>
+  </div>
+  <div class="card"><p><strong>Email</strong><br>{{ item.email }} ({{ item.email_status }})</p></div>
+  <div class="card"><p><strong>Born</strong><br>{{ item.birth_date }} at {{ item.birth_time }}</p></div>
+  <div class="card"><p><strong>Place</strong><br>{{ item.city }}{% if item.state %}, {{ item.state }}{% endif %}, {{ item.country }}</p></div>
+  <div class="card"><p><strong>Consent</strong><br>{{ "Yes" if item.consent else "No" }}</p></div>
+  {% if has_pdf %}
+  <p></p>
+  <a class="download" href="{{ url_for('admin.pdf', row_id=item.id) }}">Download PDF</a>
+  {% else %}
+  <div class="card"><p>The PDF file isn’t on disk for this entry.</p></div>
+  {% endif %}
+  <p class="note"><a href="{{ url_for('admin.index') }}">Back to all submissions</a></p>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Your report is ready · Mabonx{% endblock %}
+{% block body %}
+  <h1>Your report is ready, {{ summary.preferred }}.</h1>
+  <p class="lede">A first look at your Human Design, your chart, and your numbers. Download it here. The link lasts about 30 minutes, then it is gone.</p>
+  <div class="stats">
+    <div class="stat"><span>Sun</span><strong>{{ summary.sun_sign }}</strong></div>
+    <div class="stat"><span>Life path</span><strong>{{ summary.life_path }}</strong></div>
+    <div class="stat"><span>Human Design</span><strong>{{ summary.type or "Needs birth time" }}</strong></div>
+    <div class="stat"><span>Rising</span><strong>{{ "In the PDF" if summary.time_known else "Needs birth time" }}</strong></div>
+  </div>
+  <a class="download" href="{{ url_for('download', token=token) }}">Download PDF</a>
+  <div class="card">
+    {% if summary.email_status == "sent" %}
+      <h2>It’s in your inbox too</h2>
+      <p>A copy is on its way. If it isn’t there in a few minutes, check spam, or use the download button above.</p>
+    {% elif summary.email_status == "failed" %}
+      <h2>The email didn’t send</h2>
+      <p>The PDF is ready here. Email isn’t working at the moment, so please download it from this page.</p>
+    {% else %}
+      <h2>Download it from this page</h2>
+      <p>Email delivery isn’t turned on for this server, so the report stays here for you to save.</p>
+    {% endif %}
+  </div>
+  <p class="note">This is for reflection and entertainment, not a prediction or professional advice. <a href="{{ url_for('index') }}">Make another reading</a>.</p>
+{% endblock %}
