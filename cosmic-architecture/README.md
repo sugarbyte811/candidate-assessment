@@ -89,7 +89,7 @@ If the birth time is unknown, the report does not invent a rising sign or houses
 
 ## Calculation conventions
 
-**Place and time.** The birth place is geocoded with OpenStreetMap Nominatim (a proper User-Agent, one request at a time, memory cache). The IANA time zone comes from `timezonefinder`. The UTC offset for that historical date comes from the system time zone database, so a June birth in New York is EDT.
+**Place and time.** A chosen place from the city field can send latitude, longitude, and an IANA time zone. When those three are present and valid, they are used and no lookup runs. Otherwise the birth place is geocoded with OpenStreetMap Nominatim (a proper User-Agent, one request at a time, memory cache), then Open Meteo if Nominatim fails. The IANA time zone comes from the chosen place, Open Meteo, or `timezonefinder`. The UTC offset for that historical date comes from the system time zone database, so a June birth in New York is EDT.
 
 **Astrology.** Tropical zodiac of date. Sun, Moon, and planets from Astronomy Engine (MIT). True lunar node from the Moon’s osculating orbit. Mean node and Black Moon Lilith (mean lunar apogee) from the Meeus polynomials used in the original prototype. Houses are Placidus, from sidereal time, obliquity, and latitude. Above about 66° latitude, Placidus is omitted rather than replaced with another house system. The true node is not given a retrograde badge. Chiron is geocentric ecliptic longitude interpolated from a JPL Horizons table shipped in `ephemeris/chiron.json` (00:00 UT every 2 days, 1900 through 2040). If the date is outside that table, Chiron is left out. It is never guessed.
 

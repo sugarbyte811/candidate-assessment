@@ -15,7 +15,7 @@ from io import BytesIO
 
 from mabonx import store
 from mabonx.admin import bp as admin_bp
-from mabonx.geocode import PlaceLookupError, PlaceNotFound, lookup
+from mabonx.geocode import PlaceLookupError, PlaceNotFound, lookup, place_from_selection
 from mabonx.hd import EngineError
 from mabonx.mailer import send_report
 from mabonx.reading import build_pdf, build_reading
@@ -94,7 +94,10 @@ def _csrf() -> str:
 
 
 def _form_values():
-    keys = ("full_name", "preferred", "birth_date", "birth_time", "city", "state", "country", "email")
+    keys = (
+        "full_name", "preferred", "birth_date", "birth_time", "city", "state", "country",
+        "email", "latitude", "longitude", "timezone",
+    )
     return {key: request.form.get(key, "") for key in keys}
 
 
@@ -134,7 +137,12 @@ def create_reading():
     consent = request.form.get("consent") in {"on", "1", "true", "yes"}
     try:
         fields = parse_form(request.form, today=date.today())
-        place = lookup(fields["city"], fields["state"], fields["country"])
+        place = place_from_selection(
+            fields["city"], fields["state"], fields["country"],
+            request.form.get("latitude"), request.form.get("longitude"), request.form.get("timezone"),
+        )
+        if place is None:
+            place = lookup(fields["city"], fields["state"], fields["country"])
         reading = build_reading(
             full_name=fields["full_name"],
             preferred=fields["preferred"],

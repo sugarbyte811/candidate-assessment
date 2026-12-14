@@ -82,6 +82,35 @@ def test_reading_download_and_no_birth_data_in_logs(client, caplog):
     assert "16:30" not in logged
 
 
+def test_posted_coordinates_skip_geocoding(client, monkeypatch):
+    def boom(city, state, country):
+        raise AssertionError("lookup should not run")
+
+    monkeypatch.setattr(web, "lookup", boom)
+    token = _csrf(client)
+    response = client.post("/reading", data=_jane(
+        token, latitude="26.7153", longitude="-80.0534", timezone="America/New_York",
+    ))
+    assert response.status_code == 303
+
+
+def test_invalid_coordinates_still_use_lookup(client, monkeypatch):
+    called = {}
+
+    def fake_lookup(city, state, country):
+        called["yes"] = True
+        return {
+            "lat": 26.7153, "lon": -80.0534,
+            "label": "West Palm Beach, Florida, United States", "tz": "America/New_York",
+        }
+
+    monkeypatch.setattr(web, "lookup", fake_lookup)
+    token = _csrf(client)
+    response = client.post("/reading", data=_jane(token, latitude="99", longitude="0", timezone="America/New_York"))
+    assert response.status_code == 303
+    assert called.get("yes") is True
+
+
 def test_missing_consent_is_friendly(client):
     token = _csrf(client)
     response = client.post("/reading", data=_jane(token, consent=""))

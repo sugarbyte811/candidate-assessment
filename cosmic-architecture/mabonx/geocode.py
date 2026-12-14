@@ -118,6 +118,33 @@ def _open_meteo(city: str, state: str, country: str, query: str, key: str) -> di
     return dict(result)
 
 
+def place_from_selection(city: str, state: str, country: str, latitude, longitude, timezone) -> dict | None:
+    """Use coordinates the browser already chose. None means fall back to lookup."""
+    lat_raw = "" if latitude is None else str(latitude).strip()
+    lon_raw = "" if longitude is None else str(longitude).strip()
+    tz_name = "" if timezone is None else str(timezone).strip()
+    if not lat_raw and not lon_raw and not tz_name:
+        return None
+    if not lat_raw or not lon_raw or not tz_name:
+        return None
+    try:
+        lat = float(lat_raw)
+        lon = float(lon_raw)
+    except ValueError:
+        return None
+    if not (-90.0 <= lat <= 90.0) or not (-180.0 <= lon <= 180.0):
+        return None
+    if len(tz_name) > 80:
+        return None
+    try:
+        ZoneInfo(tz_name)
+    except ZoneInfoNotFoundError:
+        return None
+    parts = [p.strip() for p in (city, state, country) if p and str(p).strip()]
+    label = ", ".join(parts)
+    return {"lat": lat, "lon": lon, "label": label, "tz": tz_name, "query": label}
+
+
 def lookup(city: str, state: str, country: str) -> dict:
     parts = [p.strip() for p in (city, state, country) if p and p.strip()]
     query = ", ".join(parts)
